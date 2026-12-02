@@ -1,15 +1,114 @@
-\documentclass[a4paper]{article}
-\usepackage{amsfonts,amsmath,amssymb,amsthm,array,booktabs,bm,geometry,graphicx,enumitem,multicol,hyperref} % essentially add-ons to the document
+\documentclass[aucolor,]{auartcl}
+
+% Warning, if another latex run is needed
+% \usepackage[aux]{rerunfilecheck}
+
+% no space after new paragraph
+\setlength\parindent{0pt}
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+
+\usepackage{amsmath}
+
+\usepackage{polyglossia}
+\setmainlanguage[variant=british]{english}
+
+\usepackage[autostyle]{csquotes}
+
+% microtypographical features, makes the text look nicer on the small scale
+\usepackage{microtype}
+
+% for checkmark
+\usepackage{wasysym}
+\setsansfont[Scale=MatchLowercase]{Latin Modern Sans}
+\setmainfont{Latin Modern Roman}
+\newfontfamily\myfont{Latin Modern Sans}
+
+
+
+\usepackage[
+ math-style=ISO,
+ bold-style=ISO,
+ sans-style=italic,
+ nabla=upright,
+ partial=upright,
+]{unicode-math}
+\setmathfont{Latin Modern Math}
+
+% nice, small fracs for the text with \sfrac{}{}
+\usepackage{xfrac, multicol}  
+
+\usepackage[
+  locale=US,
+  separate-uncertainty=true,
+  per-mode=symbol-or-fraction,
+]{siunitx}
+% \sisetup{math-micro=\text{µ},text-micro=µ}
+
+\usepackage{array,booktabs,xtab,bm,gensymb,geometry,graphicx,grffile,scrhack,float,enumitem} % other add-ons to the document
+
+\floatplacement{figure}{htbp}
+\floatplacement{table}{htbp}
+
+% keep figures and tables in the section
+\usepackage[section, below]{placeins}
+
+% figures in text
+\usepackage{wrapfig}
+
+\usepackage[
+  backend=biber,   % use modern biber backend
+  autolang=hyphen, 
+  natbib=true,
+  style=authoryear,
+  maxbibnames=5,
+  maxcitenames=2,
+  uniquelist=false,
+  url=false, 
+  doi=false,
+  isbn=false,
+  eprint=false
+]{biblatex}
+
+\usepackage[pdfusetitle,unicode,linkbordercolor=aublue, citecolor=aublue, urlcolor=audarkblue]{hyperref}
+\usepackage{bookmark}
+\usepackage[shortcuts]{extdash}
+
+\usepackage{listings}
+\lstset{ %
+  basicstyle=\footnotesize\ttfamily, 
+  language=C
+}
+
+\usepackage[rightcaption]{sidecap}
+\sidecaptionvpos{figure}{c}
+
+% \usepackage[caption]
+% \captionsetup{font=small}
+
+% command to allow "appendix A.1" instead of "section A.1" with autoref
+\newcommand{\aref}[1]{\hyperref[#1]{Appendix~\ref{#1}}}
+
+% commands to color citations, without changing contents to only one color
+\let\oldcite=\cite
+\renewcommand{\cite}[1]{\textcolor{audarkblue}{\oldcite{#1}}}
+\let\oldcitep=\citep
+\renewcommand{\citep}[1]{\textcolor{audarkblue}{\oldcitep{#1}}}
+
+\usepackage[nolist, nohyperlinks]{acronym}
 
 % path shortcut for accessing images
 \graphicspath{ {./images/} }
+\addbibresource{references.bib}
+\setlength{\bibitemsep}{\baselineskip}
 
 % margin settings
 \geometry{
   paperwidth=210mm,
   paperheight=297mm,
-  left=20mm,
-  right=30mm,
+  left=10mm,
+  right=10mm,
   top=15mm,
   bottom=30mm,
   headheight=15pt,
@@ -17,7 +116,7 @@
   footskip=15mm
 }
 
-% other keyboard shortcuts
+% other keyboard shortcuts. we will not be using this except maybe \uncer and \dint
 \newcommand{\T}{\top}
 \newcommand{\hz}{\, \mathrm{Hz}}
 \newcommand{\sfig}[1]{\ \ \{\text{#1 s.f.}\}}
@@ -25,67 +124,683 @@
 \newcommand{\uncer}[1]{\Delta #1}
 \newcommand{\dint}{\displaystyle{\int}}
 
-% First page
-\title{Space Science and Astrophysics II Report}
-\author{Yung Xin Hwang, Daniel Crispin, Harvey Forster, Alexander Smith, Andre Konecny. \\ Supervisor: Sam Tuttle}
-\date{18th August 2026}
+% First page setup
+\subject{Space Science and Astrophysics II: Group Project Report}
+\title{\Huge Automatic Identification and Analysis of Sunspots}
+\author{\myfont{Yung Xin Hwang} \and \myfont{Daniel Crispin} \and \myfont{Harvey Forster} \and \myfont{Alexander Smith}}
+\date{\myfont{Created: 18th August 2026 \quad Submitted: October 2026}}
+\advisor{\myfont{Supervisor: Sam Tuttle}}
 
 \begin{document}
-\begin{section}{Abstract}
-        Sunspots are a crucial indicator of solar winds and Coronal Mass Ejections (CMEs).
-\end{section}
-\begin{multicols}{2}
+% render first page
+\maketitle
+
+
+\begin{abstract}
+    Sunspots are a crucial indicator of solar activity, including solar winds and Coronal Mass Ejections (CMEs). For this reason, an automated algorithm tracking the sunspot number is extremely useful in tracking the relative solar activity. A computational pipeline programmed in MATLAB  developed that analyses SDO/HMI 617.3 nm continuum intensitygrams and magnetograms to calculate a Wolf sunspot number. The 720s cadence is chosen with both forms of images of size 4096x4096 pixels from the SDO database provided by the Joint Science Operations Centre (JSOC). The algorithm incorporated a quadratic limb darkness law correction onto the original image and normalised the intensity values based on the centermost values of the Sun. It also accounts for the compression of sunspots due to the surface of the Sun rotating around via the use of a length preserving, heliocentric earth equatorial co-ordinate transformation to Stonyhurst heliographic co-ordinates. Each penumbra and umbra of each sunspot is found using connected components after appropriate masking techniques, and the individual sunspot number is calculated based on those numbers. Magnetogram processing uses similar methods with ellipse fitting to identify the sunspot group number, and do not require a limb darkness correction. \\
+
+    The algorithm is then tested against the international sunspot number to analyse for accuracy and precision by plotting an average sunspot number over an eleven-year solar cycle. This results in a systematic overestimation of +20.75 on average but proves to have a correlation of moderate to strong degree (r = 0.662). Some outliers also skew the mean due to a limitation of the limb darkness correction algorithm, which could have importance to this error.
     
-    \begin{section}{Introduction}
+\end{abstract}
+
+\pagebreak
+
+\section*{Task Breakdown and Assignment}
+\label{sec:tasks}
+    \textbf{Yung Xin}
+    \begin{itemize}
+        \item Code integration between different functions into a final, coherent algorithm.
+        \item \LaTeX\  integration and formatting
+        \item Github integration
+        \item Limb darkness correction function
+        \item Individual sunspot identification
+        \item implementation of quantiles into clipping function
+        \item Code validation and debugging
+        \item Author of \autoref{subsec:ldc}, co-author of \autoref{sec:intro}, \autoref{sec:bginfo}, \autoref{subsec:sigmaclip}, \autoref{subsec:coordtf}, and \autoref{subsec:identify}.
+    \end{itemize}
+    \textbf{Daniel}
+    \begin{itemize}
+        \item Limb darkness correction function
+        \item Magnetogram data extraction and analysis
+        \item Group sunspot identification and classification
+        \item Individual sunspot identification
+        \item Magnetogram code validation
+        \item Co-author of \autoref{sec:bginfo}, \autoref{subsec:identify}.
+    \end{itemize}
+    \textbf{Alex}
+    \begin{itemize}
+        \item Analysis of intensities using histograms
+        \item Implementing masking techniques to extract relevant penumbra and umbra information
+        \item Computation of 11-year solar cycle
+        \item Co-author of \autoref{subsec:sigmaclip}.
+    \end{itemize}
+    \textbf{Harvey}
+    \begin{itemize}
+        \item Coordinate transformation
+        \item Code debugging
+        \item Author of \autoref{sec:Conclusions}
+        \item Co-author of \autoref{sec:intro}, \autoref{sec:bginfo}, \autoref{subsec:coordtf}, and abstract.
+    \end{itemize}
+\newpage
+
+    
+    
+    \section{Introduction}
+    \label{sec:intro}
+        The formation of sunspots on the surface of the Sun acts as a convenient way to gauge the magnetic and overall activity of our sun. For this reason, recording and tracking sunspot number becomes important in the study, prediction and understanding of the sun and its mechanisms. \\
+        Automated algorithms specialising in analysing solar images and counting the number of sunspots and sunspot groups are hence extremely valuable when attempting to numerically analyse solar activity over large time spans. For instance, over an entire solar cycle, which takes approximately 11 years. \\
+        This report covers the development of such an algorithm in MATLAB and statistical analysis in R, and covers all mathematical and analytical techniques involved. SDO/HMI 617.3 nm continuum intensitygrams and magnetograms adapted from the Joint Science Operation Center (JSOC) managed by Stanford University are the primary source of data (\cite{jsoclookupdata}). Furthermore, the sunspot numbers computed by the algorithm over roughly one solar cycle are compared to the same time period of the International Sunspot Number (ISN) published daily by the Solar Influences Data Analysis Center (SIDC) to gauge the accuracy of the algorithm compared to an officially accepted value. The ISN is calculated from a combination of manual counting formulas and is a weighted and statistically filtered average from a worldwide network of operating observatories (\cite{SILSO_Sunspot_Number}).\\
         
-    \end{section}
+    \section{Background Information}
+    \label{sec:bginfo}
+        
+        As the sun rotates, it experiences differential rotation, where the plasma along its equator has a shorter rotational period than the plasma further towards the poles (\cite{Sam_lecture_notes_rotate}). The plasma obeys a principle such that the magnetic flux flowing through its cross section must be somewhat constant (\cite{Sam_lecture_notes_sunspot}). This causes a dragging of magnetic field lines with the differential rotation of the plasma, seen in figure \ref{fig:diffrotate}.
+
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.5\linewidth]{B-fieldDragging.png}
+            \caption{A diagram of how the magnetic field drags due to the differential rotation of the sun where blue lines are the magnetic field lines (\cite{Sam_lecture_notes_rotate}).}
+            \label{fig:diffrotate}
+        \end{figure}
+        As seen in the far right image, there is a point where the sun has rotated enough that the field lines begin to compress against one another. This causes the magnetic field strength at certain points to increase on the photosphere of the sun (\cite{Sam_lecture_notes_rotate}).  \\
+        A sunspot forms on the surface of the photosphere of the sun due to the increased concentration of magnetic field caused by the differential rotation (\cite{Sam_lecture_notes_sunspot}). This is because the increased magnetic field suppresses the convection of the plasma located directly below the photosphere in the named convection zone. This lowers the temperature of the photosphere in that specific region as the heated plasma at the bottom of the convection zone is not allowed to surface (\cite{Sam_lecture_notes_sunspot}). \\
+        As seen in the Stefan-Boltzman law, intensity of light emitted by a black body is directly proportional to its temperature to the fourth power (\cite{Gavin_lecture_notes}):
+        \begin{equation}
+            I=\sigma T^4
+            \label{Stefan-Boltzmann}
+        \end{equation}
+        Hence, the cooling caused by the convection suppression reduces the intensity of light emitted at the section of the photosphere where the magnetic field strength has compiled. In essence, sunspots are the observed reduction in relative intensity as a black spot on the photosphere. \\ 
+        This "dragging" of magnetic field eventually reaches a point where the inner sections of magnetic field begin to cancel with one another, causing a net migration of a certain polarity toward the two poles of the sun (\cite{Sam_lecture_notes_rotate}). As seen in figure \ref{fig:HaleRotate},the polarity that the sun inherits once this processes progresses is actually the opposite polarities it originally possessed at its poles. Furthermore, the "entanglement" of magnetic field lines effectively resets, causing the number of sunspots to drop drastically as there are no regions with strong enough magnetic field to suppress the convection anymore (\cite{Sam_lecture_notes_sunspot}).
+
+        \begin{figure} [H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{solarcyclerotation.png}
+            \caption{Diagram of how the magnetic field lines evolve throughout the Hale cycle, noting that the polarity of the poles is flipped between the first and last image (\cite{Sam_lecture_notes_rotate})}
+            \label{fig:HaleRotate}
+        \end{figure}
+
+        This process of dragging magnetic field lines, flipping pole polarity and resetting the field the lines repeats over and over again and is known as the Hale cycle (\cite{Sam_lecture_notes_rotate}).This typically takes around 22 years to complete, where a complete cycle means for the polarity of the poles to return to their initial state, i.e the poles will flip twice in one cycle. Once to the opposite polarity, and then another time to return to the original polarity. This means the polarity of the poles flips every 11 years or so (\cite{Sam_lecture_notes_rotate}).\\
+
+        When a region of sunspots form from the compression of magnetic field lines this is defined as a sunspot group. Due to the nature of how the magnetic field lines are compressed due to the rotation of the Sun, most groups will form on the same latitude of the Sun. However in the event of highly complex active regions, magnetic field loops twist and bend causing them to emerge from the surface at all different angles and creating sunspots at varying latitudes. A sunspot group is defined as all of the sunspots formed by the same outcropping of magnetic flux. (\cite{SpaceWeatherLive_SunspotClassification}). A single sunspot in itself is counted as a sunspot group (\cite{Sam_lecture_notes_sunspot}).\\
+
+        As a way to track the relative "spottiness" of the sun, a quantity called "sunspot number"(R) is used. Sunspot number is give by (\cite{Sam_lecture_notes_sunspot}):
+        \begin{equation}
+            R=N_s+10N_g
+        \end{equation}
+        Where $N_s$ is number of individual sunspots, and $N_g$ are the number of sunspot groups on the photosphere. Note that the telescope used in this report for data sourcing has a k value of one and hence why it is not included in the equation as per usual.
+
+        When observing the sun, the edges appear to be darker than the centre (See figure \ref{fig:limbdarkeningexample} ).
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{limbdarkeningexample.png}
+            \caption{Picture of the sun with darker edges (\cite{Sam_lecture_notes_limb}).}
+            \label{fig:limbdarkeningexample}
+        \end{figure}
+        
+        The surface intensity of the photosphere does not actually vary in this way and is instead a visual  effect called ``limb darkening". It occurs because, the incident photons at the observed center of the Sun travels through a smaller distance of the photosphere, whilst on the limb edges, the incident photons must travel through a greater part of the photosphere and loses a greater amount of energy and thus temperature (\cite{Sam_lecture_notes_limb}). This is shown in figure \ref{fig:optical depth}.
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{images/limb darkening.png}
+            \caption{Limb Darkening viewed from the side angle (\cite{richmond_limb_darkening}).}
+            \label{fig:optical depth}
+        \end{figure}
+
+        In the presence of a strong enough external magnetic field, an atom experiences ``energy splitting". This splits the atomic energy levels, altering the wavelengths of absorbed photons by a specific atom (\cite{Sam_lecture_notes_sunspot}). This is called the ``Zeeman effect", and by measuring the change of absorption and emission wavelength, the local magnetic field is determined (\cite{Sam_lecture_notes_sunspot}). Specifically, analysing spectral line that is sensitive to this magnetic shift (like Fe I at 617.nm) provides a good judgement of the magnetic field in a region (\cite{Sam_lecture_notes_sunspot}).\\
+        
+        The Zeeman effect also produces circularly polarised light, so the analysis on the amount of polarised light at these certain wavelengths proves as a useful tool to measure line of sight magnetic field at the surface of the sun (\cite{Sam_lecture_notes_sunspot}). Figure \ref{fig:SDO Magnetogram} is a visual reference to a magnetogram of the Sun. White sections of a magnetogram suggest a magnetic field coming out of the page (toward the observer), whereas black sections are magnetic field into the page (into the sun). Grey sections are points where there is no significant line of sight magnetic field (\cite{Sam_lecture_notes_sunspot}).
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{Magnetogram.png}
+            \caption{Magnetogram produced by SDO (\cite{SDO_magnetogram}).}
+            \label{fig:SDO Magnetogram}
+        \end{figure}
+        
+        Median filtering is an image processing technique used to smooth images and remove noise while minimally blurring/softening edges (\cite{10.1145/3721238.3730763}). This technique is applied in the magnetogram image processing section of the algorithm to better differentiate regions of magnetic field strength/polarity from the background neutral magnetic field. It is not assumed that magnetic field strength on magnetograms will always correspond to active (sunspot) regions on the continuum intensitygrams for the classification of sunspot groups. %who wrote this, they need to be creditted as co-author of the background info section 
+
+        Masks are an effective way to filter out unnecessary background noise and unwanted intensity values. They can also be used to identify the usable area of the original image when specified by the desired distance formula. This is often done by applying a threshold to the data to transform or remove as desired; for example setting a radius to remove background pixels. This technique is applied in sections \ref{subsec:ldc}, \ref{subsec:sigmaclip}, and \ref{subsec:identify}. 
     
-    \begin{section}{Task Breakdown and Assignment}
-        \begin{itemize}
-            \item Limb darkness correction (Yung and Daniel)
-            \item Sunspot analysis based on magnetogram (Daniel)
-            \item Individual sunspot identification (Yung, Alex)
-            \item coordinate transformation (Harvey)
-            \item Sunspot characterisation (Yung, Alex, Daniel)
+    \section{Methods}
+    \label{sec:methods}
+        \subsection{Limb Darkness Correction}
+        \label{subsec:ldc}
+            The initial purpose of this function is to correct the intensity values of the limb edges of the Sun by finding the mean correction coefficient and applying it on a radial distance formula. It would then output that correction as a copy of the FITS file for further analysis. Unfortunately, a mean correction coefficient that is assumed to be constant does not apply an accurate limb darkness correction on the Sun for different days, and writing the image data to a copy of the FITS file would overwrite the header file and omit any metadata within it. \\
+            
+            Instead, the final version of this function uses a least-squares fitting method to identify the correction coefficient on a normalised image and outputs an image array of the intensity values, as well as the radius of the sun in pixels to be passed onto other functions. In this final version, the function requires 3 inputs, and produces 2 outputs. 2 of the inputs are optional and are mainly used for visual output or debugging. The first input is the path or name of the file. The code reads the first input and converts the intensity values into a corresponding image array. \\
+            
+            \begin{figure*}
+                \centering
+                \includegraphics[width=0.7\linewidth]{intensityplotfinalfinal.png}
+                \caption{Radial normalised intensity graph with step of ``1"}
+                \label{fig:intensityplot}
+            \end{figure*}
+            
+            The second input is the desired ``step" or accuracy of the mean normalised intensity plot versus the normalised radius. The values are calculated by taking the mean of the values based on a ring with a radius corresponding to the ``step" size, from 1 to a measured radius of the Sun, as shown in figure \ref{fig:intensityplot}. The purpose of having this plot is to analyse the efficiency of the limb darkness correction and compare the uncorrected intensities to the corrected intensities. Setting this value to any number below 0 produces no graph. \\
+
+            
+            The third and last input parameter allows the user to manually choose whether they require the corrected image on screen, and on which figure it should be shown. Otherwise, it should be set to any number below 0, including 0 itself. This input is only used for debugging, as the final product will produce a corrected image of the Sun with highlighted sunspots. \\
+
+            The two outputs of this function are the corrected image as an array, as well as the calculated radius of the Sun in pixels. The first output is useful for further extraction or analysis as it is already in a readable format for MATLAB. The second output is a convenient variable used as a reference for other functions. \\
+
+            This algorithm functions by retrieving the centre coordinates of the given image of the sun from the internal HDU file. It also calculates the radius on each axis based on the first and last pixel at the centremost row and column of the image area that meets a sufficiently high intensity value. In the case that the two radii mismatch, the final value takes the rounded average of the two and assumes the Sun is viewed as a perfect circle. A mask is then used by applying the radius previously found and applying a radial distance equation from the centre to identify the Sun within the image. An alternate quadratic form of the limb darkness law is chosen to correct the intensity values (\cite{Cai_2024}):
+            \begin{equation}
+                C(\mu)=1-u_1-u_2+u_1\mu +u_2\mu^2.
+                \label{eq:modquadlaw}
+            \end{equation}
+            The coefficients $u_1$ and $u_2$ are converted from a more common form of the equation (\cite{neilsonlester2013})
+            \begin{equation}
+                \frac{I(\mu)}{I(\mu=1)}=1-a(1-\mu)-b(1-\mu)^2,
+                \label{eq:quadlaw}
+            \end{equation}
+            where $a=2\sqrt{u_1}u_2, b=\sqrt{u_1}(1-2u_2)$ \cite{Kipping_2013}.
+            A different variable $\mu=\cos\theta$ is used to describe the positions of the distinct intensity values are on the Sun (\cite{neilsonlester2013}). The angle $\theta$ is shown in figure \ref{fig:theta}. \\
+            
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.7\linewidth]{theta.png}
+                \caption{The angle subtended by the normal on the surface of the Sun and the direction of the observation. Drawn in google drawings.}
+                \label{fig:theta}
+            \end{figure}
+            
+            A convenient in-built ``fit" function in MATLAB is used to identify the necessary coefficients used in the limb darkness correction formula through the least-squares fitting method. Once these coefficients are found, the correction is applied onto the image array with the formula
+            \begin{equation}
+                I_{corrected}(\mu)= \frac{I_{initial}(\mu)}{C(\mu)}.
+            \end{equation}
+            Finally, the intensity values of the corrected image is normalised based on the modal intensity values. The reason it is not normalised based on the mean is due to the skewing of intensity values across the intensity spectrum. Figure \ref{beforeafterlimbcorrect} shows the difference between the uncorrected and corrected intensity values.
+
+            \begin{figure}[H]
+                \centering
+                    \begin{subfigure}[b]{0.48\textwidth}
+                        \centering
+                        \includegraphics[width=\textwidth]{uncorrected.png}
+                    \end{subfigure}
+                        \hfill
+                    \begin{subfigure}[b]{0.48\textwidth}
+                        \centering
+                        \includegraphics[width=\textwidth]{corrected.png}
+                    \end{subfigure}
+                    \caption{Uncorrected image (left) and corrected image (right) on the 4th of May, 2024, at 4am. Sunspots are retained and intensity values are normalised. Values above one exist due to the temperature gradient on the surface of the Sun, and different factors result in granules that contain hotter and cooler regions, thus producing possible regions with intensity values greater than one.}
+                    \label{beforeafterlimbcorrect}
+            \end{figure}
+
+            At the extreme edges of the image, there is a sharp dropoff of intensity values that hinders the correction process due to the intensity values rapidly approaching zero. This is seen in Figure \ref{fig:intensityplot}. As such, the edges are discarded to prevent errors during sunspot identification. \\
+
+            In the future, further implementation could be added to address different types of files, such as the AIA EUV option, to perform further analysis and comparisons on the individual sunspots and sunspot groups. Low-level code could also be introduced to carry the metadata from the original file to a new copy, such that the output is not just an image array but a new FITS file.
+
+        \subsection{Statistical Clipping}
+        \label{subsec:sigmaclip}
+            After a FITS file is corrected for limb darkness, the next step in calculating the Sunspot Number is to algorithmically differ the intensity values of the penumbra and umbra to the values of the surrounding sun.
+            To get an idea of the best approach to systematically separate the values of the sunspot, FITS files from a day with sunspots and one without is collected and a histogram is plotted of each to get a visual understanding of what data represented average sun and sunspots.
+
+            \begin{figure*}
+                \centering
+                \includegraphics[width=0.7\linewidth]{./images/Histogram of Normalised Intensity Values.png}
+                \caption{SDO/HMI continuum intensitygrams of 720s cadence used are 13/04/2019 01:00:00 UTC for Spotless Day and 06/08/2026 04:00:00 UTC for Spotted Day}
+                \label{Intensity Histogram}
+            \end{figure*}
+            
+            Statistical clipping is a method to remove outliers by using an iterative, statistical approach based on removing any outliers that fall outside a specified range upon calculating a centre value. As the centre value is approximately the same due to the normalisation of the data that occurs from the limb darkening function, using statistical clipping is an effective way to isolate the intensity data that represent sunspots. The iterative behaviour and customisation of the outlier range can be used to create masks of the data that represents the penumbra and umbra of a sunspot.
+            
+            A built-in quantile function is used in MATLAB to automatically set the bounds in which the data is clipped which are then allocated to a mask to generate an image showing the location of the data needed to evaluate.
+
+            \begin{figure*}
+                \centering
+                \includegraphics[width=0.8\columnwidth]{Combined Masks Sunspots.png}
+                \caption{SDO/HMI continuum intensitygrams 720s cadence 06/08/2026 04:00:00 UTC is clipped twice to create mask of penumbra and umbra then combined to resemble original intensitygram}
+                \label{Combined Mask}
+            \end{figure*}
+
+            A limitation of this method is that the algorithm uses a preset fraction quantile, although different images of the Sun on differing days are shown to produce a range of possible bounds of the quantiles between 97.5\% to 99.9\%. Through a series of trial and error and manual testing, it is gathered that a 98.5\% quantile worked the best for a range of low and high sunspot days. 
+
+        \subsection{Co-ordinate Transform}
+            \label{subsec:coordtf}
+            When attempting to analyse the sun and its various features, an important aspect is identifying sunspots and sunspot groups. However, this can be quite challenging when handling only the raw captured image of the sun due to our perspective. Features on the edges of the sun appear much smaller as the surface of the sun is rotated around.
+            
+            This makes identifying sunspots and sunspot groups tedious by eye and extremely challenging algorithmically. Specifically, there is no consistent distance defined to group sunspots together as this visual effect compresses the sunspots, distorting the observation of their true sizes. This is particularly problematic as the compression isn’t a simply linear effect, and scales radially from the centre of the sun, which is challenging to work around with arrays of data. Furthermore, any observations on the sizes of the sunspots cannot be made unless they are in the centre of the image.
+            
+            This is handled by performing a transformation on the data, putting it into a rectangular form rather than a spherical one. The transformation uses heliocentric earth equatorial co-ordinates, a Cartesian co-ordinate system where the origin is defined at the intersection of the Sun’s equator and central meridian as seen from earth (\cite{2006A&A...449..791T}). These co-ordinates are transformed into the Stonyhurst heliographic co-ordinate system via an equation provided by Thompson (\cite{2006A&A...449..791T}):
+        
+            \begin{align}
+                r&=\sqrt{X_{HEEQ}^2+Y_{HEEQ}^2+Z_{HEEQ}^2}, \\
+                \theta &=tan^{-1}\left(\frac{Z_{HEEQ}}{\sqrt{X_{HEEQ}^2+Y_{HEEQ}^2}}\right), \\
+                \phi &=\tan^{-1}\left(\frac{Y_{HEEQ}}{{X_{HEEQ}}}\right).
+                \label{coordinate_system}
+            \end{align}
+            $\phi$ and $\theta$ are defined according to figure \ref{fig:Stonyhurst theta phi def}:
+     
+            \begin{figure} [H]
+                \centering
+                \includegraphics[width=0.6\linewidth]{theta_phi_definition.png}
+                \caption{$\phi$ and $\theta$ definition in Stonyhurst heliographic co-ordinate system (\cite{2006A&A...449..791T}).}
+                \label{fig:Stonyhurst theta phi def}
+            \end{figure}
+
+            The mapping of pixel co-ordinates to heliocentric co-ordinates is, in a way, counterintuitive from the representation in figure \ref{fig:Stonyhurst theta phi def}, as the heliocentric unit vectors do not point in the directions one would typically predict. To determine their directions, test points are plotted: \\
+    
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{TestptsHeliocentric.png}
+                \caption{Test points for heliocentric co-ordinate definition.}
+                \label{fig:placeholder}
+            \end{figure}
+            Note that $r=1$ at the surface of this test sphere. i.e. For point number 1: 
+         \begin{equation}
+             X_{HEEQ}=r\cos\theta\cos\phi=(1)*\cos{(0)}*\cos{(-\pi/2)}=0
+             \label{HEEQ example calc}
+         \end{equation}
+            A table of the calculations at each point is found in \aref{app:tableHEEQ}, 
+            where the points are defined as:
+            \begin{equation}
+                (X_{HEEQ},Y_{HEEQ},Z_{HEEQ})
+            \end{equation}
+
+            From the points found in \aref{app:tableHEEQ}, $Z_{HEEQ}$ only changes according to the vertical axis, $Y_{HEEQ}$ only changes with respect to the horizontal axis, and $X_{HEEQ}$ scales with the axis going into the page. This gives the actual axis definition of heliocentric co-ordinates for the sun images as: \\
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{Heliocentric visual definition.png}
+                \caption{Vectorial definition of HEEQ co-ordinate system relative to the type of image contained in the used fits files.}
+                \label{fig:HelioVisual}
+            \end{figure}
+            
+            With the heliocentric axis used in the paper’s transform properly defined in terms of an image of the sun, the transform is finally applied to the pixel co-ordinates of the FITS file. When taking in data via the in-built fitsread function, the image of the sun is interpreted as a 4096x4096 array, where each array cell corresponds to a pixel in the original image. Each pixel is assigned a ``pixel co-ordinate” (u,v). These pixel co-ordinates ``u" and ``v" are then assigned to the heliocentric co-ordinate that matches its directional definition (see \aref{app:pixel coord defintion} for the pixel co-ordinate definitions). In this case:
+            $$u=Y_{HEEQ},$$
+            $$v=Z_{HEEQ}.$$ 
+            To then apply the transformation to the pixel array, these values are substituted into the transformation equations shown previously, yielding:
+            \begin{align}
+                r&=\sqrt{(X_{HEEQ})^2+u^2+v^2}, \\
+                \theta &=\tan^{-1}\left(\frac{v}{\sqrt{(X_{HEEQ})^2+u^2}}\right), \\
+                \phi &= \tan^{-1} \left(\frac{u}{X_{HEEQ}}\right).
+            \end{align}
+            
+            $X_{HEEQ}$ must still be defined in terms of $u$ and $v$, and is re-arranged using the definition of $r$ shown above. This is because $r$ represents the solar radius to the layer that is observed in the FITS data, which is then retrieved from the limb darkness function. This yields the expression: 
+
+            \begin{equation}
+                X_{HEEQ}=\sqrt{ r^2-v^2-u^2 }.
+            \end{equation}
+            
+            This, in combination with $Y_{HEEQ}$ and $Z_{HEEQ}$ in terms of $u$ and $v$, is used to define the final transformation equations implemented in the sunspot algorithm:
+
+            \begin{align}
+                \theta &=\tan^{-1}\left(\frac{v}{\sqrt{r^2-v^2}}\right), \\
+                \phi &=\tan^{-1} \left( \frac{u}{\sqrt{ r^2-v^2-u^2 }}\right).
+            \end{align}
+            
+            Using various array manipulation techniques which won’t be covered in detail in this report, these theta and phi functions effectively provide the corresponding new ``x” and ``y” co-ordinate each of the pixels to transform to in order to produce the desired rectangular image.\\
+            
+            Note however, these functions do not exclusively output integer values, or rather they rarely ever do. This poses a problem as MATLAB uses positive integers for its array index values. To account for this, the following equation is used:
+
+            \begin{align}
+                \theta_{map} &= \frac{1+\theta+\pi/2}{\pi} (n_\theta -1), \\
+                \phi_{map} &= \frac{1+\phi+\pi/2}{\pi}(n_\phi -1),
+            \end{align}
+
+            where $n_\theta$ and $n_\phi$ are the number of bins for theta and phi respectively.
+            $\theta_{map}$ and $\phi_{map}$ describes the final array index values for the completed transformation in their respective axes. $\theta,\phi+\pi/2$ adjusts the ranges of the two quantities from symmetrical bounds to asymmetrical bounds.\\
+            i.e. from:
+            \begin{align}
+                 (-\pi/2\leq\theta,\phi\leq\pi/2) 
+            \end{align}
+            to:
+           \begin{align}
+            (0\leq\theta,\phi\leq\pi)  \\ 
+            \end{align}
+            The extra term accounts for the fact that, unlike other programming languages, MATLAB array indexing starts at one and not zero. Dividing by $\pi$ then converts the whole range to be
+            \begin{equation*}
+                0\leq\theta,\phi\leq1.
+            \end{equation*}
+            
+            This now provides a scaling factor that, by simply multiplying by one less than the bin number, produces an array index number that should correspond to any given angle previously calculated via the transform. Hence why it is finally all multiplied by bin number minus one. \\
+            The ``bin number” is effectively allocating the continuous range of angles that could be taken in, to a discrete range of array index values they correspond to depending on where they fall in the overall range of angles. Note that this still hasn’t solved the problem posed. It’s converted the angle to a somewhat usable index number, but the equation is not yet producing integers. The round function in MATLAB is simply used to then allocate each angle to the nearest “bin” which is really its array index value. It’s for this reason that the bin number values also define the number of rows and columns for the final mapping array of the transform.\\
+            This effectively allows the resolution of the output transformed image to be altered. A low bin number for phi and theta will mean there will be many less array spots to allocate data to, so much of it will overlap with each other. While if too high, some sections will have gaps, as seen below in figure \ref{fig:low and high resolution trans}:
+            \begin{figure} [H]
+                \centering
+                \begin{subfigure}{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=1\linewidth]{higher resolution.png}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=1\linewidth]{low quality.png}
+                \end{subfigure}
+                \caption{The left image is the transformation performed on an uncorrected image of the Sun where $n_\theta=2000$ and $n_\phi=5000$, where as the right image has $n_\theta=10$ and $n_\phi=20$.}
+                \label{fig:low and high resolution trans}
+            \end{figure}
+            
+            The ideal input is somewhere in between, maximising resolution and points filled. To combat the gaps left by the higher resolution, the regionfill function in MATLAB with a mask of the zero values inside the image is used. This effectively filled the gaps left behind by taking the average intensity value around some unfilled point. \\
+            Due of how the data is grouped when the transform is performed, a greater amount of data will transform to the same centre points. This will create an artificial increase in intensity values in the centre of the transformed image, as more data points would have “stacked on top of one another” compared to the outer edges. This is accounted for by dividing each array’s final intensity value by the number of data points that mapped onto the specific cell in the array, effectively normalising the plot and correcting for this issue.\\
+            This gave the fully functional length conserving co-ordinate transform (\cite{2006A&A...449..791T}).\\
+
+        
+        \subsection{Sunspot and Magnetic Field Identification}
+            \label{subsec:identify}
+            
+            This section of the algorithm uses 2 co-temporal images obtained from the SDO/HMI; continuum intensitygrams and magnetograms. These datasets are used to compare the identification of magnetic field strength regions on the line-of-sight magnetogram, and to active regions on the corresponding continuum intensitygram by fitting ellipses based on flood-filled masks of the darker regions for both images. This process allows for the identification and calculation of the sunspot group number. Sunspot groups are often associated with large concentrations of magnetic flux (\cite{Sakurai_2023}), which is the rationale for this methodology.
+
+            A benefit to this approach is that magnetograms lack limb darkening effects, as the photospheric temperature gradient associated with limb darkness is not present. Hence any inaccuracy in the limb darkness model previously found cannot have an effect on magnetic flux identification, as a limb darkening profile for magnetograms is not necessary. However, the limb darkness correction algorithm as described in section \ref{subsec:ldc} more so assists in the validation of sunspot group identification on the limb visually, as several empirically chosen thresholds throughout the algorithm are used in this section. The image processing and geometric filtering techniques for automatic identification have been adapted from \citet{Zharkov2005-wt}.
+            
+            \subsubsection{Applying coordinate transformation}
+            \label{subsubsec:magcoordtrasnform}
+            Metadata from the continuum FITS file is extracted to obtain the pixel scale parameter \textit{CDELT1}, which describes the angular distance in arcseconds per pixel. It is used to convert the dimensions of the image into angular units and is particularly important for identifying sunspot groups. For compatibility following from the coordinate transformation algorithm as discussed in section \ref{subsec:coordtf}, 3 masks (see section \ref{sec:bginfo}) must be constructed with the end-goal of applying this to the coordinate transformed disc on the magnetogram to remove the background (coordinate transformation warps the background greatly, see figure \ref{app:beforeaftermaskmag}). These are based on the parameters of a rectangle with the following thresholds (in pixels):
             \begin{itemize}
-                \item Identifying groups of sunspots
-                \item Bi-polarity of group
-                \item Presence of penumbra on sunspot
-                \item Size of sunspot and group
-                \item location of sunspot and group
+                \item centre ($x_c$, $y_c$)
+                \item width $w = 3700$
+                \item height $h = R_\odot$
+                \item corner radius $r = 500$
             \end{itemize}
-            \item Sunspot number (Yung, Alex)
-            \item Integration of code between tasks (Yung)
-            \item \LaTeX\  integration and formatting (Yung)
-            \item Github integration (Yung)
-        \end{itemize}
-    \end{section}
+            Note that centre and height are retrieved by the limb darkness algorithm discussed in section \ref{subsec:ldc}, while width and corner radius are empirically chosen as to preserve most of the limb. Hence for any pixel ($x, y$), the signed distances of the coordinate components to its respective outer edges are:
+            \begin{align}
+                dx = |x - x_c| - (\frac{w}{2}-r) \\
+                dy = |y - y_c| - (\frac{h}{2}-r)
+            \end{align}
+            A full, round-cornered rectangular mask is constructed from 3 masks; 2 of them being flat rectangles, and the last describing all 4 rounded corners. Sp\"orer's Law states that sunspots are only present within high heliographic latitudes for each sunspot cycle (\cite{Howard1977}). Using figure \ref{fig:butterfly}, it is gathered that most, if not all, of the sunspots are within 45$\degree$ North and South heliographic latitude, which corresponds to a height of half of the radius from the center out from both North and South, thus summing to one solar radius. The rounded corners acknowledges the rounded sides of the projected circle of the Sun, cutting the corners off and preventing inaccurate results.
+
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.7\linewidth]{images/butterfly-diagram.png}
+                \caption{A Maunder butterfly diagram depicting latitudinal positions of sunspots over time in years (\cite{butterfly}).}
+                \label{fig:butterfly}
+            \end{figure}
+            
+            These masks have the following constraints listed in the respective order described:
+            \begin{subequations}
+                \label{rectangularmaskequations}
+                \begin{align}
+                    |x-x_c|\leq \frac{w}{2}\quad \text{AND} \quad |y-y_c|\leq \frac{h}{2}-r \\
+                    |x-x_c|\leq \frac{w}{2}-r \quad \text{AND} \quad |y-y_c|\leq \frac{h}{2} \\
+                    \max(dx,0)^2 + \max(dy,0)^2 \leq r^2 
+                \end{align}
+            \end{subequations}
+            
+            A singular mask is constructed by combining these 3 masks using logical operator OR, and hence any pixel that meets one of these three conditions is included on the solar disc. Pixels that are not included on any of these masks are considered beyond the disc and are assigned an NaN value. The combination of all 3 masks becomes complicated without visual aid. For this reason, it is provided in figure \ref{app:maskvisualaid}.
+            
+            \subsubsection{Fitting Ellipses}
+            Median filtering is applied to magnetograms (see section \ref{sec:bginfo}) to reduce noise. Masks are created for both polarities of magnetic field strength beyond a certain threshold. Empirically, this threshold is set to the following as guided by the colourbar scaling found in HMI magnetograms:
+            \begin{equation}
+            B_{th} = 120    
+            \end{equation}
+            with units of relative intensity for both masks. Hence,
+            \begin{equation}
+                M_+(x,y) = 
+                \begin{cases}
+                    1 & \text{if } B(x,y) > 120 \\
+                    0  & \text{} otherwise
+                \end{cases}
+            \end{equation}
+            \begin{equation}
+                M_-(x,y) =
+                \begin{cases}
+                    1 & \text{if } B(x,y) < -120 \\
+                    0  & \text{} otherwise.
+                \end{cases}
+            \end{equation}
+            where B(x,y) denotes the magnetic field strength at pixel (x,y). Pixels with value of 1 on either positive or negative mask therefore denote regions on magnetograms with sufficiently large absolute magnetic field strength. Small, isolated pixels which may be magnetic fluctuations independent of active regions are removed by applying an empirically chosen minimum connected area threshold of 90 pixels using the MATLAB in-built function \textit{bwareaopen} on both masks. These two masks are combined to create a singular mask containing all pixels that are greater than the threshold.
+
+            This combined mask is analysed to identify connected magnetic regions of interest. Adjacent pixels are assigned to the same connected component with the built-in function \textit{bwconncomp}. From this, several parameters can be assigned to construct fitted ellipses over each connected components:
+            \begin{itemize}
+                \item Centroid ($x_c$, $y_c$): geometric centre of the ellipse in pixel coordinates
+                \item Major-axis length \textit{a}: length of the longest side of the fitted ellipse
+                \item Minor-axis length \textit{b}: length of the shortest side of the fitted ellipse
+                \item Orientation ($\varphi$): angle of the major-axis of the ellipse with respect to the cartesian coordinate system
+                \item Area: number of pixels belonging to the ellipse.
+            \end{itemize}
+            Ellipses are then constructed parametrically as:
+            \begin{gather}
+            \label{parametricequations}
+                \begin{split}
+                    x(\theta) = x_c + a\cos(\theta)\cos(\varphi) - b\sin(\theta)\sin(\varphi) \\ y(\theta)=    y_c +a\cos(\theta)\sin(\varphi) - b\sin(\theta)\cos(\varphi) \\ 
+                    0 \leq \theta \leq 2\pi
+                \end{split}
+            \end{gather}
+            
+            These ellipses are overlaid against their respective magnetogram and intensitygram for visual inspection that all regions of sufficient magnetic field strength and corresponding active regions are included. Note that these are approximations of the geometric location of active regions and not a direct measurement of the physical boundary of a sunspot as described in section \ref{subsec:sigmaclip}. 
+            
+            Although every active region corresponds to magnetic field strength, the converse does not apply in general (\cite{Van_Driel-Gesztelyi2015-rd}). A visual inspection of the ellipses plotted on the images thus far support this (see figure \ref{fig:groupsunspotnumber}). The candidate ellipses are further refined by calculating the median intensity $I_{qs}$ of the corresponding continuum image. An intensity threshold is applied such that pixels with intensity of at least 10\% below this median are comparatively dark (empirical) and likely represent an active region. The pixels on the continuum image that meet this criteria are checked for overlap against pixels within the candidate ellipses found previously. If at least one pixel overlaps with an active region, the ellipse is kept. If not, it is discarded.
+            
+            The candidate ellipses are even further refined by applying a threshold for minimum angular dimension. This is because the previous algorithm suffers from the fact a single overlapping pixel can keep very small ellipses that do not correspond to active regions and are tracking noise. This threshold has been empirically set at:
+            \begin{equation}
+             L_{min}=2 \quad\text{arcsec}
+            \end{equation}
+            This is applied against the angular span of the semi-major/minor axis of the ellipse accounting for orientation, as given by the following formulas(whichever is the largest):
+            \begin{align}
+                D_x = 2\sqrt{a^2\cos^2{\varphi}+b^2\sin^2{\varphi}}\times CDELT1 \\
+                D_y = 2\sqrt{a^2\sin^2{\varphi}+b^2\cos^2{\varphi}} \times CDELT1
+            \end{align}
+            Details for how this is derived are provided in \aref{app:angularspandev}.
+            Hence the algorithm checks for each ellipse if:
+            \begin{equation}
+            \max({D_x, D_y}) \geq L_{min}.
+            \end{equation}
+        \subsubsection{Ellipse Grouping}
+            Ellipses are grouped on the basis of their spatial proximity to eachother. An empirical parameter is used to describe the maximum separation between ellipses linked to the same connected component, which is then converted to pixels:
+            \begin{align}
+            d_{ang} = 80 \quad\text{arcsec} \\
+            d_{px} = \frac{d_{ang}}{CDELT1} \text{px}
+            \end{align}
+            Note that the distances are found between the centroids of the ellipses. Each retained ellipse are assigned a `label' which assigns them into their respective group of ellipses based on their distance. 
+            
+            The total area of magnetic field strength is calculated for each candidate group. The angular area per pixel (conversion factor) is:
+            \begin{equation}
+                A_{pix} = (CDELT1)^2 \quad\text{arcsec}^2\text{pixel}^{-2}   
+            \end{equation}
+            The area of a candidate group is thus:
+            \begin{equation}
+                A_{group} = A_{pix}\sum{A_i}
+            \end{equation}
+            where $A_i$ is the area of the retained ellipse belonging to the candidate group. A minimum area threshold is applied such that small candidate groups that represent insignificant active regions is applied, and is the last line of defense against noise and magnetic fluctuations. This is set empirically at:
+            \begin{equation}
+                A_{min} = 150\quad\text{arcsec}^2
+            \end{equation}
+            such that small groups are excluded. 
+
+            An enclosing group ellipse is constructed for each candidate group. Note this step does not necessarily affect the final sunspot group number, and is more so for visual validation on images that all active regions are being included and groups are adequately found. The centroid of the group ellipse is simply calculated as the mean of the member ellipse centroids (N):
+            \begin{equation}
+                \mathbf{c} = \frac{1}{N}\sum{\mathbf{c}_i}
+            \end{equation}
+            The orientation and dimensions of the group are found by first generating a set of boundary points $P_i$ (as calculated by the parametric equations found in \ref{parametricequations}) along each member ellipse relative to the centroid of the overall group ellipse found previously:
+            \begin{equation}
+            Q_i=P_i-\mathbf{c}
+            \end{equation}
+            Principal component analysis through an in-built function \textit{pca} is then used on the boundary points to identify 2 principal directions which determine the orientation of the group ellipse. The semi-major and semi-minor axes are calculated from the maximum boundary point found in these directions. The axes are scaled up by a factor of 1.05 to ensure the ellipse encloses all member ellipses by a sufficient margin. As all the required parameters are found, the group ellipses are plotted with the member ellipses on the corresponding continuum image to visualise the number of sunspot groups. This is particularly helpful for fine tuning the empirical parameters used in the analysis if needed.
+            
+    \section{Results}
+        \subsection{Validation of Limb Darkness Correction Model}
+            The limb darkness correction model is plotted across three different days. One with a low count of sunspots, one with a medium count, and one with a very high count. Across the board, these normalised intensity values produced an expected result.
+
+            \begin{figure}[H]
+                \centering
+                \begin{subfigure}[b]{0.32\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/201904013.png}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[b]{0.3\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/20240504.png}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[b]{0.32\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/20240718.png}
+                \end{subfigure}
+                \caption{Different days with a range of sunspot amounts. From left to right (sunspot number in ascending order): April 13th, 2019 at 9pm, May 4th, 2024 at 4am, and July 18th, 2024 at 12pm.}
+                \label{fig:3days}
+            \end{figure}
+
+            The international sunspot number for these days are 16, 168, and 290 respectively \cite{sunspotbulletin}.
+
+            A rare, but significant error occurs when sunspots appear directly in the centre of the Sun, which significantly affected the overall correction and normalisation because of how the limb darkening algorithm is programmed. One such day is on May 3rd, 2026, where a medium-sized cluster is present around the $10\%$ area at the centre of the Sun, as shown in figure \ref{fig:may3}. This would produce a correction coefficient greater than expected, thus severely skewing the range of intensity values that affects the clipping function. To address the issue, the mean across the board is taken to reduce the significance of this error.
+
+            \begin{figure}[H]
+                \centering
+                \begin{subfigure}[b]{0.44\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/20260503.png}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[b]{0.52\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/may3 intensity.png}
+                \end{subfigure}
+                \caption{Limb-corrected image of the sun (left) and corresponding intensity plot (right). Values become distorted after taking sunspot intensity values as the baseline.}
+                \label{fig:may3}
+            \end{figure}
+
+            It would be possible to manually override the code and evaluate the sunspot numbers for specific days where the position of certain sunspot groups overlap with the chosen centermost area of the Sun, as the limb darkness correction technically still produces distinct colour ranges for the penumbra and umbra.
+        \subsection{Validation of Individual and Group Sunspot Numbers}
+            \subsubsection{Intensitygram Numbers}
+                Using the same days as the previous section, the individual sunspot numbers and group sunspot numbers for the intensitygram are identified and compared to the international sunspot number. 
+
+                \begin{table}[h!]
+                    \centering
+                    \begin{tabular}{|l|l|l|l|l|l|}
+                        \hline
+                        Day & $I_{measured}$ & $G_{measured}$ & $I_{exp}$ & $G_{exp}$ & $S_n$ \\
+                        \hline
+                        2019-04-13 & 7 & 1 & 6 & 1 & 16 \\
+                        2024-05-04 & 87 & 9 & 98 & 7 & 168 \\
+                        2024-07-18 & 93 & 19 & 119 & 18 & 299 \\
+                        \hline
+                    \end{tabular}
+                    \caption{Comparison of identified and expected sunspot values. $I$ is the individual sunspot number, $G$ is the group sunspot number, and $S_n$ is the international sunspot number.}
+                    \label{tab:placeholder}
+                \end{table}
+
+                The uncorrected values without the additional $k$ term associated with the Wolf number is taken as a comparison, since the final sunspot numbers that are used in this report assumed a $k$ value of one. The values are underestimated by approximately 10\% for the individual sunspot number, and \~15\% overestimated for the group sunspot numbers. The final calculated sunspot number for each day are 17, 177, and 283 respectively. The results somewhat validate the individual and group sunspot number identification, however some issues could be address in the future, such as identifying separate sunspots with connected penumbra due to their closer distance. Comparison with the magnetograms help, however the data would still become biased due to the slight inaccuracies of the individual sunspot identification.
+                
+            \subsubsection{Group Sunspot Number}
+                \label{subsubsec:groupsunspotnumber}
+                Note: Coordinate transformation is omitted here as to make the validation independent of any other section of code being used, with the exception of the limb darkening algorithm to aid in visual analysis. Continuum images are ran through the limb darkening algorithm for aid in visual validation. 3 sample images are used with a variety of sunspot groups to validate that all active regions are included.
+                \begin{figure}[H]
+                    \centering
+                    \begin{subfigure}[b]{0.3\textwidth}
+                            \centering
+                            \includegraphics[width=\textwidth]{images/2015.png}
+                    \end{subfigure}
+                    \hfill
+                    \begin{subfigure}[b]{0.3\textwidth}
+                        \centering
+                        \includegraphics[width=\textwidth]{images/2016.png}
+                    \end{subfigure}
+                    \hfill
+                    \begin{subfigure}[b]{0.3\textwidth}
+                        \centering
+                        \includegraphics[width=\textwidth]{images/2017.png}
+                    \end{subfigure}
+                    \caption{Left to right: 2015-10-19 (12:00:00 UTC), 2016-10-19 (12:00:00 UTC), 2017-10-19 UTC) continuum images with limb darkening corrected by the algorithm described in section\ref{subsec:ldc}. Red ellipses represent 'individual' active regions, while blue ellipses are the group ellipses enclosing red ellipses that are below the maximum angular distance set. While some noise does pass the thresholds, the algorithm soundly draws group ellipses enclosing regions of interest on the sun at both high and low activity.}
+                    \label{fig:groupsunspotnumber}
+                \end{figure}
+            
+        \subsection{Comparison of Sunspot Number to the International Sunspot Number}
+            The SDO HMI Intensity data from 19/10/2015 through 18/10/2026 is processed through the constructed code which calculated a sunspot number for that day which is then recorded. The data is plotted individually and also using a moving average of 50 days to show long term trend lines against the official sunspot numbers (\cite{SILSO_Sunspot_Number}) to validate the accuracy of the calculated sunspot number.
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.75\linewidth]{SunSpotCount.png}
+                \caption{Daily Sunspot Observations vs. International Reference Numbers. Comparison of raw daily calculated sunspot counts (blue) against matching international standard counts (red) initialised from 19 October 2015. Data coordinates are constrained to a y-axis ceiling of 400 to optimise plot clarity against extreme outliers.}
+                \label{fig:sunspotcount}
+            \end{figure}
     
-    \begin{section}{Background Information}
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.75\linewidth]{SunSpotAvg.png}
+                \caption{Calculated vs. International Sunspot Number. Plot illustrates a 50-day moving average of sunspot metrics initialised on 19 October 2015. The teal trend line tracks calculations derived from intensity data against the accepted international standard benchmark (black trend line).
+    }
+                \label{fig:sunspotavg}
+            \end{figure}
+
+        \subsubsection{Statistical Evaluation of Calculated Sunspot Number}
+        To evaluate the validation of the calculated sunspot number values are bench-marked against the official international sunspot numbers (\cite{SILSO_Sunspot_Number}) across the entire data period used. Statistical performance is quantified using Pearson Correlation Coefficient (r), Mean Absolute Error (MAE), Root Mean Squared Error (RMSE) and Mean Bias Error (MBE).
         
-    \end{section}
+        A Pearson analysis of the calculated sunspot numbers against the official numbers revealed a moderate to strong positive linear relationship (r = 0.662). This confirms that the algorithm developed successfully captures the systemic peaks and troughs as well as the cyclic progression of the solar cycle.
+
+        The error analysis gave a Mean Absolute Error (MAE) of 35.29 indicating the average magnitude of deviation per calculated sunspot number. The Root Mean Squared Error (RMSE) is substantially larger at 58.83 which shows the impact of the few large magnitude outliers in the data. A Mean Bias Error (MBE) of +20.75 shows that the algorithm used to calculate the sunspot number from the collected data is showing signs of a systemic overestimation.
+
+        To isolate the daily fluctuation and the systemic overestimation of the algorithm the error analysis is repeated using the 50-day moving averages dataset. The linear alignment between the calculated data and the official international data increased significantly showing a very strong positive linear relationship (r = 0.965). This shows that despite the calculated sunspot number not being precise, the skeleton of the algorithm does work as the changes throughout the solar cycle are being captured in the data that is being calculated.
+            
     
-    \begin{section}{Methods}
-        \begin{subsection}{Limb Darkness Correction}
-            The initial purpose of this function block was to correct the limb edges of the Sun
-        \end{subsection}
-    \end{section}
+    \section{Conclusions}
+    \label{sec:Conclusions}
+        \subsection{Sunspot Number}
+            The algorithm identifies and calculates the sunspot number to a moderate degree of accuracy. There is a clear systematic upwards shift in the calculated sunspot numbers, suggesting the algorithm is consistently over-shooting the official values. It seemed to produce slightly more accurate results on days with higher sunspot numbers, however this is not a definite trend as there is still noticeable inaccuracies at low sunspot number and high sunspot number days.\\
+            For instance, analysing figure \ref{fig:sunspotavg}, the period from January 2022 to January 2025 had considerably more accurate sunspot number calculations than the rest of the data set, which corresponded to the data with the largest sunspot numbers. However, January 2026 and onwards shows a large difference between the algorithm and official values, suggesting that large sunspot number is not the only factor in the algorithm's accuracy. While the period from January 2018 to January 2021 shows a very consistent inaccuracy, maintaining a similar amount of upwards shift from the official values at lower sunspot numbers. \\
+            These types of inaccuracies imply that the sunspot detection component of the algorithm may be detecting sunspots that are not present, or even grouping sunspots inaccurately, potentially inflating the sunspot number calculated. However, the correlation co-efficient of 0.662 suggests that the algorithm is still successfully following the trend of how the sunspot number changes throughout the sunspot cycle. This is also visually observed in figure \ref{fig:sunspotavg}, as they both posses very similar shapes to their plots.\\
+            The algorithm doesn't produce accurate sunspot number values, so it cannot be used to reliably produce a sunspot number comparable to official values. However, it still mimics the characteristic trend as the solar cycle progresses. For this reason the algorithm could still be used to track and generally gauge the relative solar activity with its own previously output values. It simply cannot be used to determine the solar activity with a single value alone. \\
+            For example, a sunspot number of 50 from the algorithm may correlate to a sunspot number of 15 from official data bases. In this case, the algorithm would predict a much greater level of solar activity than actually present, thus the exact value cannot be trusted to make an accurate prediction. However, if a large amount of previous sunspot numbers are obtained from the algorithm, the trend/evolution of the sunspot number over time could provide insight into how the solar activity of the sun is currently changing.
     
-    \begin{section}{Results}
+    
+    \nocite{*}
+    \printbibliography
+
+    \appendix
+        \section{Co-ordinate transform}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{table of HEEQ calcs.png}
+                \caption{Table of Heliocentric test co-ordinate calculations outlined in equation \ref{HEEQ example calc}}.
+                \label{app:tableHEEQ}
+            \end{figure}
         
-    \end{section}
-    
-    \begin{section}{Conclusions}
-        
-    \end{section}
-    
-    \begin{section}{References}
-        
-    \end{section}
-    
-    \begin{section}{Appendix}
-        
-    \end{section}
-\end{multicols}
+            \begin{figure} [H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{pixelcoorddefinition.png}
+                \caption{Unaltered fits file data plotted in matlab with axis labelled defining the co-ordinates (u,v).}
+                \label{app:pixel coord defintion}
+            \end{figure}
+            
+        \section{Magnetic Field Identification}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.8\textwidth]{images/maskvisualaid.png}
+                \caption{Graphic visual aid for the 3 masks as described in equation \ref{rectangularmaskequations}}. Drawn on desmos.com.
+                \label{app:maskvisualaid}
+            \end{figure}
+            
+            \begin{figure} [H]
+                \centering
+                \begin{subfigure}[b]{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{images/beforemask.png}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[b]{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{images/aftermask.png}
+                \end{subfigure}
+                \caption{Transformed magnetograms before and after (left and right respectively) masks are applied as described in section \ref{subsubsec:magcoordtrasnform}. Warped background can be seen around the round-rectangular solar disc along the midsection of the left image, while this is removed in the right image after a mask is applied. Image taken October 15, 2024 (21:00:00 UTC); adapted from SDO/HMI.}
+                \label{app:beforeaftermaskmag}
+            \end{figure}
+            \subsection{Orientation-corrected Span of an Ellipse}
+                The general equation of an ellipse is:
+                \begin{equation}
+                    \frac{x^2}{a^2} + \frac{y^2}{b^2}=1
+                \end{equation}
+                Hence, the maximum and minimum horizontal coordinate ($x_{max}$ and $x_{min}$) is a and -a respectively from the centroid (the semi-major/semi-minor axis). Hence the span of the ellipse is:
+                \begin{align}
+                \label{ellipsesub}
+                    D_x=a - (-a)=2a  \\
+                    D_y=b - (-b) =2b
+                \end{align}
+                According to \ref{parametricequations}, the parametric equation for $x(\theta)$ is written as:
+                \begin{align}
+                    x=A\cos{\theta} + B\sin{\theta} \\
+                    \text{where} \quad A= a\cos{\phi}, B=b\sin{\phi}
+                \end{align}
+                Hence the maximum magnitude is:
+                \begin{equation}
+                    x_{max} = \sqrt{A^2+B^2} = \sqrt{a^2\cos^2{\varphi}+b^2\sin^2{\varphi}}
+                \end{equation}
+                substituting into equation \ref{ellipsesub}:
+                \begin{equation}
+                    D_x = 2\sqrt{a^2\cos^2{\varphi}+b^2\sin^2{\varphi}}
+                \end{equation}
+                and applying the process for y yields:
+                \begin{equation}
+                    D_y = 2\sqrt{a^2\sin^2{\varphi}+b^2\cos^2{\varphi}} 
+                \end{equation}
+                \label{app:angularspandev}
+        \label{sec:appendix}
 
 \end{document}
