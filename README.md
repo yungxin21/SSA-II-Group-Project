@@ -1,0 +1,14 @@
+# Automatic Sunspot Identification, Classfication, and Analysis
+This MATLAB program aims to identify individual sunspots and sunspot groups to then classify and analyse based on the intensitygram and magnetogram images of the Sun taken from the Joint Science Operations Center (JSOC) website, using data observed from the Solar Dynamics Observatory (SDO). Both images use the Helioseismic Magnetic Imager (HMI) to observe light intensities along a narrow band of wavelengths and line-of-sight (LOS) magnetic fields respectively.
+
+## Current Goals
+- re-evaluating coordinate transformation of the Sun for limb darkness correction **OR** adjusting limb darkness correction to the transformed image of the Sun.
+- More accurate individual sunspot identification
+- More accurate sunspot group identification, focusing on edge cases
+  - looking to use alternative methods to identify groups, rather than using an elliptical fitting process
+- Exporting both individual and group sunspot numbers to a .txt file (or any other suitable file for graphing) 
+- Exporting sunspot characteristics into a legible file (most likely as an excel or a table in a .txt file)
+- (?) prediction of future sunspots based on previous data
+- (?) evaluating a k-value in the Wolf Sunspot Number formula based on ongoing data analysis
+- cleaning up github branches
+- refactoring code, ideally reducing time complexity to $\mathcal{O}(n^2)$
