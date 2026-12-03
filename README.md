@@ -1,5 +1,5 @@
 # Automatic Sunspot Identification, Classfication, and Analysis
-This MATLAB program aims to identify individual sunspots and sunspot groups to then classify and analyse based on the intensitygram and magnetogram images of the Sun taken from the Joint Science Operations Center (JSOC) website, using data observed from the Solar Dynamics Observatory (SDO). Both images use the Helioseismic Magnetic Imager (HMI) to observe light intensities along a narrow band of wavelengths and line-of-sight (LOS) magnetic fields respectively.
+This MATLAB program aims to identify individual sunspots and sunspot groups to then classify and analyse based on the intensitygram and magnetogram images of the Sun taken from the \href{http://jsoc.stanford.edu/ajax/lookdata.html}{Joint Science Operations Center (JSOC) website}, using data observed from the Solar Dynamics Observatory (SDO). Both images use the Helioseismic Magnetic Imager (HMI) to observe light intensities along a narrow band of wavelengths and line-of-sight (LOS) magnetic fields respectively.
 
 ## Current Goals
 - re-evaluating coordinate transformation of the Sun for limb darkness correction **OR** adjusting limb darkness correction to the transformed image of the Sun.
